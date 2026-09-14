@@ -20,18 +20,21 @@ Generate or refactor the repository's `README.md` to be concise, low-bloat, high
 2. **Key Features & Capability Highlights**
    * A short bulleted list (3–6 items) of core application capabilities and key differentiators.
 
-3. **Local Dev Prerequisites**
+3. **System Design Diagram**
+   * A simple system design diagram at the container level, describing the system design and use case, using the Mermaid diagramming tool available in the Github markdown language.
+
+4. **Local Dev Prerequisites**
    * Minimum required runtimes, tools, and dependencies (e.g., Node.js >= 18, Docker Compose >= 2.0, PostgreSQL 15).
    * Simple explanation of how to install dependencies via a script or command (e.g. pip install -r requirements.txt).
 
-4. **Configuration & Environment Variables**
+5. **Configuration & Environment Variables**
    * Table or brief list of essential `.env` variables, default values, and required secrets.
 
-5. **Releases & Versioning (GitHub Specific, optional)**
+6. **Releases & Versioning (GitHub Specific, optional)**
    * Explanation of how releases are distributed (e.g., GitHub Releases, published container tags, or package registries).
    * Brief note on versioning conventions (e.g., Semantic Versioning `vX.Y.Z`) and release asset artifacts.
 
-6. **Operational Runbook (Final Section)**
+7. **Operational Runbook (Final Section)**
    * A sequential, copy-pasteable CLI runbook covering standard day-to-day operations:
      * **Local Setup & Development:** Clone, install, configure, and start in dev mode.
      * **Testing & Linting:** Commands to execute test suites and quality checks.
