@@ -1,36 +1,65 @@
-# Task: Configure Application Logging Stack
+---
+name: setup-logging
+description: Add a central app logger that writes to stdout/stderr for `docker logs` and to rotated files persisted on the host. Use when a containerized app lacks structured, persistent logging.
+version: 1.0.0
+scope: language-agnostic
+inputs:
+  - name: target_path
+    description: Repository root of the containerized application.
+    required: true
+---
 
-## 1. Objective
-Configure containerized application logs that are exposed to standard Docker commands, and persisted to the host machine via Docker volume mounts, and rotated based on time and file size.
+# Configure Application Logging
 
-## 2. Requirements
+## Goal
+Route all application logs through one logger, so that they appear in `docker logs` and are also kept as rotated, compressed files in a host-mounted `logs/` folder.
 
-### Language & Framework Selection
-* Detect the core language of the project and choose a standard, industry-recognized logging framework.
-* Implement a central logger instance (e.g., `src/utils/logger.js` or `src/utils/logger.py`) used across all application modules.
+## Rules
+### Preserve
+- Existing log messages and their levels. Re-route them; do not rewrite them.
+- Existing volume mounts and service config in `docker-compose.yml`.
 
-### Container Stream Routing (`docker logs`)
-* Route all `INFO` and `DEBUG` log events to `stdout`.
-* Route all `WARN`, `ERROR`, and `FATAL` log events to `stderr`.
-* Use structured formatting (JSON in production, colorized text in local development).
+### Do
+#### Logger
+- Use the language's standard, widely used logging framework.
+- Create one central logger module (e.g., `src/utils/logger.py`, `src/utils/logger.js`) and use it in every module.
+- Format output as JSON in production and colorized text in local dev.
 
-### File Persistence & Rotation
-* Target Log Directory: Environment variable `LOG_DIR`, falling back to `./data/logs`.
-* Output Files:
-  * Standard Log File: `app-%DATE%.log` (contains `INFO` level and above).
-  * Error Log File: `error-%DATE%.log` (contains `ERROR` level and above).
-* Rotation Policy:
-  * Size Trigger: Rotate files when they exceed `10MB` or `20MB`.
-  * Daily Trigger: Rotate files every day at midnight (`00:00`).
-  * Retention Limit: Retain general log files for 14 days and error log files for 30 days.
-  * Compression: Compress rotated log files (`.gz` or `.zip`).
+#### Stream Routing
+- Send `DEBUG` and `INFO` to `stdout`.
+- Send `WARN`, `ERROR`, and `FATAL` to `stderr`.
 
-### Docker & Host Mount Configuration
-* Update `docker-compose.yml` to create a volume mount mapping on the host to `/app/data/logs` in the container. Host location will be inside the application's data folder, which should be a volume mount found in the Docker Compose file, at a location like `/pwspool/software/applicationname` or similar. Create a `logs/` folder in there and mount that.
-* Add Docker logging driver constraints under the application service in `docker-compose.yml`:
+#### Files & Rotation
+- Write to the directory in `LOG_DIR`, defaulting to `./data/logs`.
+- `app-%DATE%.log` holds `INFO` and above. Keep it 14 days.
+- `error-%DATE%.log` holds `ERROR` and above. Keep it 30 days.
+- Rotate daily at `00:00` or when a file exceeds `10MB`, whichever comes first.
+- Compress rotated files (`.gz` or `.zip`).
+
+#### Docker
+- Mount a host `logs/` folder to `/app/data/logs`. Put the host folder inside the app's existing data volume (e.g., `/pwspool/software/<app>/logs`).
+- Cap the Docker log driver on the app service:
   ```yaml
   logging:
     driver: "json-file"
     options:
       max-size: "10m"
       max-file: "3"
+  ```
+
+### Do Not
+- Leave stray `print`/`console.log` calls in place of the logger.
+- Log secrets, tokens, or credentials.
+- Add more than one logging framework.
+
+## Workflow
+1. **Inspect:** Identify the language and any existing logging. List direct print/console calls. Find the app's data volume in `docker-compose.yml`.
+2. **Plan:** Pick the framework and its rotation add-on (if one is needed). Map existing log calls to levels.
+3. **Execute:** Add the logger module, replace ad-hoc logging, set up the file handlers and rotation, then update `docker-compose.yml`.
+4. **Verify:** Run the tests. Start the container and confirm that `docker logs` shows INFO on stdout and errors on stderr, and that the files appear in the host `logs/` folder.
+
+## Output
+- New or updated files: the logger module, every call site you changed, and `docker-compose.yml`.
+- The host log path and the `LOG_DIR` value.
+- Pass/fail result of each verification step.
+- **Stop** and ask if the app has no data volume to put `logs/` in.

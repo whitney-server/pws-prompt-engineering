@@ -1,60 +1,51 @@
-# Configure Claude Dotfiles for Project
-Create and populate a project-level `.claude/` directory in the repository root to establish a standardized knowledge context for Claude and other AI agents.
+---
+name: write-claude-dotfiles-for-repo
+description: Create or refresh the repo's .claude/ knowledge files (CLAUDE.md, GOALS.md, DESIGN.md, IMPLEMENTATION.md, GLOSSARY.md) from facts in the codebase. Use when onboarding a repo for AI agents.
+version: 1.0.0
+scope: language-agnostic
+inputs:
+  - name: target_path
+    description: Repository root in which to create .claude/.
+    required: true
+---
 
-## 1. Objective
-Create and populate a project-level `.claude/` directory in the repository root to establish a standardized knowledge context for Claude and other AI agents.
+# Configure Claude Dotfiles for a Repo
 
-## 2. Requirements
+## Goal
+Populate `.claude/` with five short, fact-based knowledge files that give any AI agent the context it needs to work in this repo. Every claim must trace to the repo. Mark gaps with `TODO:`.
 
-### Context Source Rules
-* Ground all content strictly on actual inspection of repository files, package definitions, configuration settings, and git history.
-* Prohibit speculative statements, placeholder defaults, or marketing filler.
-* Insert explicit `TODO:` markers for missing context, unstated requirements, or unverified architectural details.
-* Keep text clear, objective, and scannable using concise bullet points and direct technical prose.
+## Rules
+### Preserve
+- Accurate existing content in `.claude/`. Update it; do not discard it.
 
-### Knowledge File Schema
-Populate the `.claude/` directory with the following standardized markdown files:
+### Do
+#### Content
+- Base every statement on repo files, manifests, config, or git history.
+- Write short, scannable bullets in direct technical prose.
+- Mark missing or unverified details with `TODO:`.
 
-1. **`.claude/CLAUDE.md` — Primary Entry Point**
-   * **Project Overview:** A single concise paragraph summarizing the project's purpose.
-   * **Tech Stack & Tooling:** Primary programming languages, runtime environments, frameworks, and package managers.
-   * **Directory Structure:** High-level project layout mapping top-level folders with a single-line description per folder.
-   * **Developer Workflow Commands:** Exact CLI commands to install dependencies, run development servers, build, test, lint, and format.
-   * **Agent Guidelines & Guardrails:** Coding standards, naming conventions, formatting preferences, git branch naming, and commit message styles.
-   * **Knowledge Base Links:** Explicit references linking to `GOALS.md`, `DESIGN.md`, `IMPLEMENTATION.md`, and `GLOSSARY.md`.
+#### Files
+| File | Contents |
+|------|----------|
+| `.claude/CLAUDE.md` | Entry point. One-paragraph overview; tech stack and tooling; top-level directory map (one line per folder); exact install/dev/build/test/lint/format commands; coding, naming, branch, and commit conventions; links to the other four files. |
+| `.claude/GOALS.md` | Core capabilities and use cases; target audience and environment; non-goals and current priorities. |
+| `.claude/DESIGN.md` | Architecture and components; how components interact; key trade-offs and rejected alternatives; data-flow or dependency diagram. |
+| `.claude/IMPLEMENTATION.md` | History from git and changelogs; milestones, major refactors, and migrations; known limitations and tech debt. |
+| `.claude/GLOSSARY.md` | Project-specific terms, acronyms, protocols, and domain concepts. |
 
-2. **`.claude/GOALS.md` — Scope & Objectives**
-   * Statement of core capabilities and supported use cases.
-   * Target audience and operational environment.
-   * Explicit non-goals, out-of-scope features, and current operational priorities.
+### Do Not
+- Speculate, fill in placeholder defaults, or add marketing filler.
+- Include secrets, `.env` values, or personal data.
 
-3. **`.claude/DESIGN.md` — Architecture & Key Decisions**
-   * System architecture, component breakdowns, and interaction patterns.
-   * Key design trade-offs, rationale behind major architectural choices, and rejected alternatives.
-   * Data-flow diagrams or dependency overviews where applicable.
+## Workflow
+1. **Inspect:** Check whether `.claude/` exists. Read the manifests (`package.json`, `pyproject.toml`, `go.mod`, Dockerfiles, CI), the existing docs, and the git log.
+2. **Plan:** Map the facts you found to each file. List the gaps that will need `TODO:`.
+3. **Execute:** Create `.claude/` if it is missing, then write or update all five files.
+4. **Verify:** Confirm that every command in `CLAUDE.md` exists in the repo, that the links between files resolve, and that no secrets are present.
 
-4. **`.claude/IMPLEMENTATION.md` — Evolution & Technical Debt**
-   * Historical evolution summarized from git history and changelogs.
-   * Key development milestones, major refactors, and technology migrations.
-   * Current known limitations, technical debt, and areas actively being modified.
-
-5. **`.claude/GLOSSARY.md` — Domain & Project Terminology**
-   * Definitions for project-specific terms, acronyms, custom protocols, and domain concepts required by external agents.
-
-## 3. Implementation Steps
-
-1. Check for the existence of `.claude/` in the repository root; create the directory if missing.
-2. Inspect codebase manifests (`package.json`, `pyproject.toml`, `go.mod`, Dockerfiles, etc.), git commit history, and existing docs.
-3. Generate the required knowledge files (`CLAUDE.md`, `GOALS.md`, `DESIGN.md`, `IMPLEMENTATION.md`, `GLOSSARY.md`) adhering strictly to facts.
-4. Insert `TODO:` flags wherever repository details are missing or incomplete.
-5. Review generated documents to ensure formatting consists of short, factual, highly scannable sentences.
-
-## 4. Verification & Reporting
-
-Upon creating or updating the `.claude/` knowledge base, generate a terminal summary output:
-
-```bash
-# Example Output Summary Format:
+## Output
+Print this summary:
+```
 ==================================================
 .claude/ Knowledge Base Generation Summary
 ==================================================
@@ -67,5 +58,6 @@ Files Created/Updated:
 
 Flags Requiring Human Attention:
  [!] .claude/GOALS.md: line 12 - TODO: Define target user persona
- [!] .claude/DESIGN.md: line 24 - TODO: Document database migration strategy
 ==================================================
+```
+- **Stop** and ask if the repo's purpose cannot be determined from its contents.
